@@ -1,0 +1,122 @@
+body {
+    background: #f0f2f5;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.stat-card {
+    border-radius: 16px;
+    padding: 28px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 32px rgba(0,0,0,0.2);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: -30px;
+        right: -30px;
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.1);
+    }
+
+.stat-blue {
+    background: linear-gradient(135deg, #1565C0, #1E88E5);
+}
+
+.stat-green {
+    background: linear-gradient(135deg, #0a7c59, #16a085);
+}
+
+.stat-orange {
+    background: linear-gradient(135deg, #e67e22, #f39c12);
+}
+
+.stat-number {
+    font-size: 2.6rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+}
+
+.stat-label {
+    font-size: 1rem;
+    font-weight: 600;
+    opacity: 0.9;
+    margin-top: 6px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.stat-extra {
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-top: 4px;
+    opacity: 0.95;
+}
+
+.growth-positive {
+    color: #a8f5e1;
+}
+
+.growth-negative {
+    color: #ffd6d6;
+}
+
+.stat-icon {
+    font-size: 3.2rem;
+    opacity: 0.25;
+}
+
+.dashboard-card {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+.dashboard-card-header {
+    background: linear-gradient(135deg,#1a1a2e,#16213e);
+    color: white;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 14px 20px;
+    border: none;
+}
+
+.dashboard-card .card-body {
+    padding: 20px;
+}
+
+#productsTable thead th {
+    background: #f8f9fa;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #444;
+    border-bottom: 2px solid #e94560 !important;
+}
+
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select {
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    padding: 5px 12px;
+}
+
+canvas {
+    max-height: 280px;
+}

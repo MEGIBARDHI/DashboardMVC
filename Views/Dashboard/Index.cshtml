@@ -1,0 +1,225 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="d-flex align-items-center mb-4">
+    <div>
+        <h2 class="mb-0 fw-bold" style="color:#1a1a2e;">
+            <i class="fas fa-chart-pie me-2" style="color:#e94560;"></i>Dashboard Raportesh
+        </h2>
+        <small class="text-muted">Detyrë Kursi 3 – Konsumimi i API</small>
+    </div>
+</div>
+
+
+<div class="row g-4 mb-4">
+    <div class="col-xl-4 col-md-6">
+        <div class="stat-card stat-blue h-100">
+            <div class="stat-body">
+                <div class="stat-number" id="totalUsers">
+                    <span class="spinner-border spinner-border-sm text-light"></span>
+                </div>
+                <div class="stat-label">Përdorues</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+        <div class="stat-card stat-green h-100">
+            <div class="stat-body">
+                <div class="stat-number" id="totalSales">
+                    <span class="spinner-border spinner-border-sm text-light"></span>
+                </div>
+                <div class="stat-extra" id="salesGrowth"></div>
+                <div class="stat-label">Shitje</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+        <div class="stat-card stat-orange h-100">
+            <div class="stat-body">
+                <div class="stat-number" id="totalOrders">
+                    <span class="spinner-border spinner-border-sm text-light"></span>
+                </div>
+                <div class="stat-label">Porosi</div>
+            </div>
+            <div class="stat-icon"><i class="fas fa-shopping-cart"></i></div>
+        </div>
+    </div>
+</div>
+
+
+<div class="card dashboard-card mb-4">
+    <div class="card-header dashboard-card-header">
+        <i class="fas fa-boxes me-2"></i> Produktet
+    </div>
+    <div class="card-body">
+        <table id="productsTable" class="table table-hover table-striped w-100">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Emri</th>
+                    <th>Përshkrimi</th>
+                    <th>Çmimi</th>
+                    <th>Stoku</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="card dashboard-card h-100">
+            <div class="card-header dashboard-card-header">
+                <i class="fas fa-bar-chart me-2"></i> Porosi Sipas Muajve
+            </div>
+            <div class="card-body">
+                <canvas id="ordersBarChart" height="280"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-6">
+        <div class="card dashboard-card h-100">
+            <div class="card-header dashboard-card-header">
+                <i class="fas fa-line-chart me-2"></i> Shitjet Sipas Muajve – 2026
+            </div>
+            <div class="card-body">
+                <canvas id="salesLineChart" height="280"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+
+            
+            $.getJSON('/api/ReportApi/stats', function (data) {
+                $('#totalUsers').text(data.totalUsers);
+                $('#totalSales').text('$' + data.currentMonthSales.toLocaleString('en-US',
+                    { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                var arrow = data.isSalesGrowthPositive ? '↑' : '↓';
+                var cls   = data.isSalesGrowthPositive ? 'growth-positive' : 'growth-negative';
+                $('#salesGrowth').html('<span class="' + cls + '">(' +
+                    Math.abs(data.salesGrowthPercentage).toFixed(1) + '% ' + arrow + ')</span>');
+                $('#totalOrders').text(data.totalOrders);
+            });
+
+           
+            $('#productsTable').DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: '/api/ReportApi/products',
+                    type: 'GET'
+                },
+                columns: [
+                    { data: 'id',          title: '#' },
+                    { data: 'name',        title: 'Emri' },
+                    { data: 'description', title: 'Përshkrimi' },
+                    { data: 'price',       title: 'Çmimi',
+                      render: function(d) {
+                        return '<span class="badge bg-success">$' + parseFloat(d).toFixed(2) + '</span>';
+                      }
+                    },
+                    { data: 'stock',       title: 'Stoku',
+                      render: function(d) {
+                        var cls = d < 30 ? 'bg-warning text-dark' : 'bg-primary';
+                        return '<span class="badge ' + cls + '">' + d + '</span>';
+                      }
+                    }
+                ],
+                language: {
+                    processing:  'Duke ngarkuar...',
+                    search:      'Kërko:',
+                    lengthMenu:  'Shfaq _MENU_ rreshta',
+                    info:        'Duke shfaqur _START_ deri _END_ nga _TOTAL_ rezultate',
+                    zeroRecords: 'Nuk u gjetën rezultate',
+                    paginate:    { next: 'Tjetër', previous: 'Paraardhëse' }
+                },
+                responsive: true
+            });
+
+            
+            $.getJSON('/api/ReportApi/monthly-orders', function (data) {
+                new Chart(document.getElementById('ordersBarChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Porosi',
+                            data: data.values,
+                            backgroundColor: 'rgba(233,69,96,0.85)',
+                            borderColor: '#e94560',
+                            borderWidth: 2,
+                            borderRadius: 6,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            y: { beginAtZero: true, ticks: { stepSize: 1, color: '#555' },
+                                 grid: { color: 'rgba(0,0,0,0.05)' } },
+                            x: { ticks: { color: '#555' }, grid: { display: false } }
+                        }
+                    }
+                });
+            });
+
+           
+            $.getJSON('/api/ReportApi/monthly-sales-2026', function (data) {
+                var ctx = document.getElementById('salesLineChart').getContext('2d');
+                var gradient = ctx.createLinearGradient(0, 0, 0, 300);
+                gradient.addColorStop(0, 'rgba(22,160,133,0.4)');
+                gradient.addColorStop(1, 'rgba(22,160,133,0)');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: 'Shitjet (USD)',
+                            data: data.values,
+                            borderColor: '#16a085',
+                            backgroundColor: gradient,
+                            borderWidth: 3,
+                            pointBackgroundColor: '#16a085',
+                            pointRadius: 5,
+                            pointHoverRadius: 8,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(ctx) {
+                                        return ' $' + ctx.parsed.y.toLocaleString('en-US',
+                                            { minimumFractionDigits: 2 });
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true,
+                                 ticks: { color: '#555', callback: function(v) { return '$' + v.toLocaleString(); } },
+                                 grid: { color: 'rgba(0,0,0,0.05)' } },
+                            x: { ticks: { color: '#555' }, grid: { display: false } }
+                        }
+                    }
+                });
+            });
+
+        });
+    </script>
+}
